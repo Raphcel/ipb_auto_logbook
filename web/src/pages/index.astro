@@ -23,6 +23,14 @@ const entries = [
   { date: '07 September 2026', time: '08:00 - 16:00', text: 'Membuat halaman masuk aplikasi', hours: '08:00', media: 'Hybrid, Kantor Bogor', type: 'Berita Acara Kegiatan' },
 ];
 
+const csvColumns = ['tanggal', 'mulai', 'selesai', 'keterangan', 'file', 'tipe', 'lokasi', 'berita'];
+const csvRows = [
+  ['02/09/2026', '08:00', '16:00', 'Perkenalan tim dan pembagian tugas', 'files/rapat-tim.jpg', 'offline', 'Kantor Bogor', 'kegiatan'],
+  ['03/09/2026', '08:00', '16:00', 'Menyusun rancangan basis data', 'files/rancangan.pdf', 'offline', 'Kantor Bogor', 'kegiatan'],
+  ['04/09/2026', '13:00', '15:00', 'Uji coba bersama mitra', 'files/uji-coba.png', 'online', 'Zoom', 'kegiatan'],
+  ['07/09/2026', '08:00', '16:00', 'Membuat halaman masuk aplikasi', 'files/layar-masuk.png', 'hybrid', 'Kantor Bogor', 'kegiatan'],
+];
+
 const faqs = [
   ['Apakah ini aplikasi resmi IPB?', 'Bukan. Ini proyek open source buatan mahasiswa dan tidak berafiliasi dengan IPB University.'],
   ['Bisa dipakai dari HP?', 'Belum. Aplikasi dan ekstensinya butuh komputer dengan Chrome atau Edge.'],
@@ -97,43 +105,23 @@ const faqs = [
 
     <section id="cara" class="band">
       <h2>Siapkan CSV, sisanya terisi otomatis</h2>
-      <ol class="steps">
-        <li>
-          <h3>Buat CSV dengan AI</h3>
-          <p>Ceritakan kegiatanmu ke ChatGPT, Gemini, atau Claude, dan minta dibuatkan CSV. Satu baris untuk satu kegiatan.</p>
-          <div class="sheet" aria-hidden="true">
-            <span>tanggal</span><span>mulai</span><span>keterangan</span>
-            <span>02/09/2026</span><span>08:00</span><span>Perkenalan tim</span>
-            <span>03/09/2026</span><span>19:00</span><span>Bimbingan</span>
-          </div>
-        </li>
-        <li>
-          <h3>Pilih aktivitasnya</h3>
-          <p>Masuk dengan akun portalmu. Daftar aktivitas dan dosen penggerak diambil dari portal.</p>
-          <div class="pick" aria-hidden="true">
-            <span>Magang, PT Contoh Mitra</span>
-            <span class="on">Capstone, Tim Contoh</span>
-          </div>
-        </li>
-        <li>
-          <h3>Kirim dan cek</h3>
-          <p>Mulai dengan satu atau dua baris. Baris yang bermasalah ditandai beserta alasannya.</p>
-          <div class="log" aria-hidden="true">
-            <span class="ok">Baris 1 tersimpan</span>
-            <span class="ok">Baris 2 tersimpan</span>
-            <span class="bad">Baris 3: file tidak ditemukan</span>
-          </div>
-        </li>
-      </ol>
-      <div class="prompt">
-        <div>
-          <h3>Prompt siap pakai</h3>
-          <p>Salin, tempel ke AI pilihanmu, lalu tulis catatan kegiatanmu di bagian akhir. Baca lagi hasilnya sebelum dikirim, karena AI bisa salah.</p>
-          <button type="button" class="button" id="copy">Salin prompt</button>
-          <p><a class="more" href={`${docs}/csv-dengan-ai/`}>Lihat contoh catatannya</a></p>
-        </div>
-        <pre id="prompt" tabindex="0">{csvPrompt}</pre>
+      <p class="lead">Seperti ini isi CSV yang perlu kamu buat. Satu baris untuk satu kegiatan. Biar cepat, minta AI membuatnya dari catatanmu.</p>
+      <div class="sheet" tabindex="0" role="region" aria-label="Contoh isi CSV">
+        <table>
+          <thead><tr>{csvColumns.map((c) => <th>{c}</th>)}</tr></thead>
+          <tbody>{csvRows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+        </table>
       </div>
+      <div class="actions">
+        <button type="button" class="button" id="copy" data-prompt={csvPrompt}>Salin prompt AI</button>
+        <a class="more" href={`${docs}/csv-dengan-ai/`}>Cara membuat CSV dengan AI</a>
+        <a class="more" href={`${docs}/format-csv/`}>Arti setiap kolom</a>
+      </div>
+      <ol class="steps">
+        <li><h3>Buat CSV</h3><p>Tempel prompt ke ChatGPT, Gemini, atau Claude, lalu tulis catatan kegiatanmu. Baca lagi hasilnya, karena AI bisa salah.</p></li>
+        <li><h3>Pilih aktivitas</h3><p>Masuk dengan akun portalmu. Daftar aktivitas dan dosen penggerak diambil dari portal.</p></li>
+        <li><h3>Kirim dan cek</h3><p>Mulai dengan satu atau dua baris. Baris yang bermasalah ditandai beserta alasannya.</p></li>
+      </ol>
       <p><a class="more" href={`${docs}/aplikasi/`}>Baca panduan lengkapnya</a></p>
     </section>
 
@@ -206,16 +194,14 @@ const faqs = [
       main.textContent = mobile ? 'Lihat pilihan unduhan' : `Unduh untuk ${pick.name}`;
 
       const copy = document.querySelector<HTMLButtonElement>('#copy')!;
-      const prompt = document.querySelector('#prompt')!;
       copy.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(prompt.textContent!);
+          await navigator.clipboard.writeText(copy.dataset.prompt!);
           copy.textContent = 'Tersalin';
         } catch {
-          getSelection()!.selectAllChildren(prompt);
-          copy.textContent = 'Tekan Ctrl+C';
+          copy.textContent = 'Gagal menyalin, buka panduannya';
         }
-        setTimeout(() => (copy.textContent = 'Salin prompt'), 2500);
+        setTimeout(() => (copy.textContent = 'Salin prompt AI'), 2500);
       });
 
       const rows = [...document.querySelectorAll('#entries tr')];
