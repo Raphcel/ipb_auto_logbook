@@ -6,7 +6,7 @@ export default defineConfig({
   base: '/',
   integrations: [
     starlight({
-      title: 'Auto Logbook',
+      title: 'IPB Auto Logbook',
       favicon: '/favicon.svg',
       locales: { root: { label: 'Bahasa Indonesia', lang: 'id' } },
       customCss: ['@fontsource-variable/plus-jakarta-sans', './src/styles/docs.css'],
