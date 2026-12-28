@@ -481,20 +481,6 @@ ColumnLayout {
                     }
                 }
             }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.spaceSm
-
-                AppButton {
-                    text: "Save Config"
-                    onClicked: Controller.chooseSaveConfig()
-                }
-                AppButton {
-                    text: "Load Config"
-                    onClicked: Controller.chooseLoadConfig()
-                }
-            }
         }
     }
 }
