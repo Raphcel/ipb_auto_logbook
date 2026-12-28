@@ -116,7 +116,8 @@ footer.band { padding-block: 44px; }
 @media (max-width: 600px) {
   dl, .guides { grid-template-columns: minmax(0, 1fr); }
   .log-page { padding: 16px 12px; font-size: 13px; }
-  .log-page th, .log-page td { padding: 10px 6px; }
-  .type { display: none; }
+  .type, .log-page tr > :first-child { display: none; }
+  .log-page th, .log-page td { padding: 10px 5px; }
+  .state { font-size: 13px; padding-inline: 5px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
