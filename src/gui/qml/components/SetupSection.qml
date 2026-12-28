@@ -307,6 +307,10 @@ ColumnLayout {
                 text: "Browse"
                 onClicked: Controller.chooseCsvFile()
             }
+            AppButton {
+                text: "Buka folder data"
+                onClicked: Controller.openDataFolder()
+            }
         }
         FieldError { field: csvPathField }
 
