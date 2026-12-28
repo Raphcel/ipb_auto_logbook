@@ -260,6 +260,13 @@ ColumnLayout {
                 font.pixelSize: Theme.fontSize
             }
             Text {
+                Layout.fillWidth: true
+                text: "Form portal mewajibkan minimal satu dosen di setiap entri logbook. Kalau hanya ada satu, dosen itu dicentang otomatis."
+                color: Theme.muted
+                font.pixelSize: Theme.fontSizeSmall
+                wrapMode: Text.Wrap
+            }
+            Text {
                 visible: Controller.dosenOptions.length === 0
                 Layout.fillWidth: true
                 text: Controller.fetching ? "Mengambil daftar dosen..."
