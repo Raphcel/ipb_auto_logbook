@@ -4,7 +4,7 @@ import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-600.css';
 import '../styles/landing.css';
 import { getCollection } from 'astro:content';
-import { csvPrompt } from '../data/prompt';
+import { csvColumns, csvPrompt, csvRows } from '../data/prompt';
 import { downloads, extension, repo } from '../data/release';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -21,14 +21,6 @@ const entries = [
   { date: '03 September 2026', time: '08:00 - 16:00', text: 'Menyusun rancangan basis data', hours: '08:00', media: 'Offline, Kantor Bogor', type: 'Berita Acara Kegiatan' },
   { date: '04 September 2026', time: '13:00 - 15:00', text: 'Uji coba bersama mitra', hours: '02:00', media: 'Online, Zoom', type: 'Berita Acara Kegiatan' },
   { date: '07 September 2026', time: '08:00 - 16:00', text: 'Membuat halaman masuk aplikasi', hours: '08:00', media: 'Hybrid, Kantor Bogor', type: 'Berita Acara Kegiatan' },
-];
-
-const csvColumns = ['tanggal', 'mulai', 'selesai', 'keterangan', 'file', 'tipe', 'lokasi', 'berita'];
-const csvRows = [
-  ['02/09/2026', '08:00', '16:00', 'Perkenalan tim dan pembagian tugas', 'files/rapat-tim.jpg', 'offline', 'Kantor Bogor', 'kegiatan'],
-  ['03/09/2026', '08:00', '16:00', 'Menyusun rancangan basis data', 'files/rancangan.pdf', 'offline', 'Kantor Bogor', 'kegiatan'],
-  ['04/09/2026', '13:00', '15:00', 'Uji coba bersama mitra', 'files/uji-coba.png', 'online', 'Zoom', 'kegiatan'],
-  ['07/09/2026', '08:00', '16:00', 'Membuat halaman masuk aplikasi', 'files/layar-masuk.png', 'hybrid', 'Kantor Bogor', 'kegiatan'],
 ];
 
 const faqs = [
