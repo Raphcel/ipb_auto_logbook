@@ -90,6 +90,10 @@ nav a:hover { text-decoration: underline; }
 .band { border-top: 1px solid var(--rule); }
 dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(40px, 6vw, 88px); margin-block: 36px 24px; }
 dt { font-weight: 700; font-size: 18px; margin-bottom: 6px; }
+.people { list-style: none; padding: 0; margin: 8px 0 20px; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+#tentang h3 { margin-top: 28px; }
+#tentang .people + h3 { margin-top: 0; }
+
 /* Documentation index */
 .guides { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 56px); margin-top: 32px; }
 .guides a { display: block; height: 100%; padding-block: 20px; border-top: 1px solid var(--rule); text-decoration: none; }

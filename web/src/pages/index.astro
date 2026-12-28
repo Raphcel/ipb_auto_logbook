@@ -4,6 +4,7 @@ import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-600.css';
 import '../styles/landing.css';
 import { getCollection } from 'astro:content';
+import { contributors, founder } from '../data/contributors';
 import { csvColumns, csvPrompt, csvRows } from '../data/prompt';
 import { downloads, extension, repo } from '../data/release';
 
@@ -173,16 +174,21 @@ const faqs = [
       <div class="split">
         <h2>Tentang kami</h2>
         <div>
-          <p>Kami mahasiswa Ilmu Komputer IPB angkatan 60. Proyek ini berawal dari keresahan kami sendiri saat mengisi logbook yang berulang-ulang dan banyak menyita waktu.</p>
+          <p>Kami mahasiswa Ilmu Komputer IPB. Proyek ini berawal dari keresahan kami sendiri saat mengisi logbook yang berulang-ulang dan banyak menyita waktu.</p>
           <p>Awalnya ini hanya proyek kecil perorangan. Ternyata semakin banyak pengguna yang merasakan manfaatnya, sehingga kini proyek ini open source dan dikembangkan bersama. Siapa saja boleh memakai dan ikut mengembangkannya.</p>
+          <h3>Pendiri</h3>
+          <ul class="people"><li><a href={`https://github.com/${founder.github}`}>{founder.name}</a></li></ul>
+          <h3>Kontributor</h3>
+          <ul class="people">
+            {contributors.map((c) => <li><a href={`https://github.com/${c.github}`}>{c.name}</a></li>)}
+          </ul>
           <p><a class="more" href={repo}>Lihat proyeknya di GitHub</a></p>
         </div>
       </div>
     </section>
 
     <footer class="band">
-      <p><b>IPB Auto Logbook</b> dimulai oleh <a href="https://github.com/insanansharyrasul">Insan Anshary Rasul</a> dan dikembangkan bersama <a href={`${repo}/graphs/contributors`}>para kontributor</a>.</p>
-      <p>Lisensi GPL-3.0. Proyek mahasiswa, tidak berafiliasi dengan IPB University.</p>
+      <p><b>IPB Auto Logbook</b>. Lisensi GPL-3.0. Proyek mahasiswa, tidak berafiliasi dengan IPB University.</p>
       <nav aria-label="Kaki halaman"><a href={`${docs}/`}>Dokumentasi</a><a href={`${repo}/releases`}>Semua versi</a><a href={`${repo}/issues`}>Laporkan masalah</a></nav>
     </footer>
 
