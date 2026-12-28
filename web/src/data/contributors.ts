@@ -1,5 +1,5 @@
 // Same people as "Maintainers & Contributors" in the main README. Update both together.
-export const founder = { name: 'Insan Anshary Rasul', github: 'insanansharyrasul' };
+export const creator = { name: 'Insan Anshary Rasul', github: 'insanansharyrasul' };
 
 export const contributors = [
   { name: 'Aghnat Hasya Sayyidina', github: 'AghnatHs' },

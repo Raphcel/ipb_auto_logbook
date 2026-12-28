@@ -31,4 +31,4 @@ Di aplikasi desktop, buka **Pengaturan lanjutan** dan pilih mode **Experimental*
 
 [Buat laporan di GitHub](https://github.com/insanansharyrasul/ipb_auto_logbook/issues). Sertakan versi aplikasi dan pesan errornya, tapi tutupi username, isi logbook, dan file buktimu.
 
-Kamu juga bisa menghubungi [pembuat](https://github.com/insanansharyrasul) atau [kontributor](https://github.com/insanansharyrasul/ipb_auto_logbook/graphs/contributors) lewat media sosial yang kamu punya.
+Kamu juga bisa menghubungi [creator](https://github.com/insanansharyrasul) atau [kontributor](https://github.com/insanansharyrasul/ipb_auto_logbook/graphs/contributors) lewat media sosial yang kamu punya.
