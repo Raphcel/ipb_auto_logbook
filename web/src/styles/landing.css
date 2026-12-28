@@ -61,8 +61,7 @@ nav a:hover { text-decoration: underline; }
 .portal table { width: 100%; border-collapse: collapse; }
 .portal th { text-align: left; font-weight: 600; border-block: 1px solid #dee2e6; border-bottom-width: 2px; }
 .portal th, .portal td { padding: 10px 7px; vertical-align: top; }
-.portal tbody tr { visibility: hidden; }
-.portal tbody tr.done { visibility: visible; }
+.portal tbody tr.waiting { visibility: hidden; }
 .portal tbody tr:nth-child(odd) { background: #f2f2f2; }
 .portal-card p { padding-top: 12px; }
 .time { white-space: nowrap; }

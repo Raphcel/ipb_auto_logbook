@@ -15,12 +15,12 @@ const guides = (await getCollection('docs', (d) => order.includes(d.id))).sort((
 const title = 'IPB Auto Logbook';
 const description = 'Isi logbook Student Portal IPB sekaligus dari satu file CSV. Gratis, open source, untuk Windows, macOS, Linux, dan Chrome.';
 
-// Made-up rows for the picture of the portal's Log Aktivitas page. "done" rows are already saved when the page opens.
+// Made-up rows for the picture of the portal's Log Aktivitas page.
 const entries = [
-  { date: '02 September 2026', time: '08:00 - 16:00', text: 'Perkenalan tim dan pembagian tugas', hours: '08:00', media: 'Offline, Kantor Bogor', type: 'Berita Acara Kegiatan', done: true },
-  { date: '03 September 2026', time: '08:00 - 16:00', text: 'Menyusun rancangan basis data', hours: '08:00', media: 'Offline, Kantor Bogor', type: 'Berita Acara Kegiatan', done: true },
-  { date: '04 September 2026', time: '13:00 - 15:00', text: 'Uji coba bersama mitra', hours: '02:00', media: 'Online, Zoom', type: 'Berita Acara Kegiatan', done: false },
-  { date: '07 September 2026', time: '08:00 - 16:00', text: 'Membuat halaman masuk aplikasi', hours: '08:00', media: 'Hybrid, Kantor Bogor', type: 'Berita Acara Kegiatan', done: false },
+  { date: '02 September 2026', time: '08:00 - 16:00', text: 'Perkenalan tim dan pembagian tugas', hours: '08:00', media: 'Offline, Kantor Bogor', type: 'Berita Acara Kegiatan' },
+  { date: '03 September 2026', time: '08:00 - 16:00', text: 'Menyusun rancangan basis data', hours: '08:00', media: 'Offline, Kantor Bogor', type: 'Berita Acara Kegiatan' },
+  { date: '04 September 2026', time: '13:00 - 15:00', text: 'Uji coba bersama mitra', hours: '02:00', media: 'Online, Zoom', type: 'Berita Acara Kegiatan' },
+  { date: '07 September 2026', time: '08:00 - 16:00', text: 'Membuat halaman masuk aplikasi', hours: '08:00', media: 'Hybrid, Kantor Bogor', type: 'Berita Acara Kegiatan' },
 ];
 
 const faqs = [
@@ -67,7 +67,7 @@ const faqs = [
           <strong class="portal-title">Log Aktivitas Kampus Merdeka</strong>
           <div class="alert" role="status">
             <b><svg viewBox="0 0 20 16" aria-hidden="true"><path d="m2 8 5 5L18 2" /></svg>Berhasil!</b>
-            <span id="count">2 dari 4 log aktivitas tersimpan</span>
+            <span id="count">4 dari 4 log aktivitas tersimpan</span>
           </div>
           <div class="portal-card">
             <div class="portal-head">
@@ -78,7 +78,7 @@ const faqs = [
               <thead><tr><th>No</th><th>Waktu</th><th>Keterangan</th><th class="extra">Durasi</th><th>Media</th><th class="extra">Jenis Kegiatan</th></tr></thead>
               <tbody id="entries">
                 {entries.map((e, n) => (
-                  <tr class={e.done ? 'done' : ''}>
+                  <tr>
                     <td>{n + 1}</td>
                     <td>{e.date}, <span class="time">{e.time}</span></td>
                     <td>{e.text}</td>
@@ -222,13 +222,12 @@ const faqs = [
       const count = document.querySelector('#count')!;
       const play = document.querySelector<HTMLButtonElement>('#play')!;
       const show = (saved: number) => {
-        rows.forEach((row, n) => row.classList.toggle('done', n < saved));
+        rows.forEach((row, n) => row.classList.toggle('waiting', n >= saved));
         count.textContent = `${saved} dari ${rows.length} log aktivitas tersimpan`;
       };
       play.addEventListener('click', async () => {
         play.disabled = true;
-        const saved = rows.filter((row) => row.classList.contains('done')).length;
-        for (let n = saved === rows.length ? 1 : saved + 1; n <= rows.length; n++) {
+        for (let n = 1; n <= rows.length; n++) {
           show(n);
           await new Promise((resolve) => setTimeout(resolve, 700));
         }
