@@ -34,6 +34,7 @@ from src.automator import (
     RunSummary,
     TIPE_OPTIONS,
     clean_string,
+    _short_error,
     is_blank_row,
     portal_entry_key,
     read_csv_rows,
@@ -664,7 +665,7 @@ class _FetchWorker(QThread):
             fetch = getattr(self.automator, f"fetch_{self.what}")
             self.done.emit(self.what, fetch())
         except Exception as exc:
-            self.failed.emit(str(exc).splitlines()[0] if str(exc) else type(exc).__name__)
+            self.failed.emit(str(exc) if type(exc) is RuntimeError else _short_error(exc))
 
 
 def _settings_path() -> Path:
