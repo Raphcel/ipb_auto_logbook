@@ -1,5 +1,7 @@
 ---
 import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource/poppins/latin-400.css';
+import '@fontsource/poppins/latin-600.css';
 import '../styles/landing.css';
 import { getCollection } from 'astro:content';
 import { csvPrompt } from '../data/prompt';
@@ -13,13 +15,13 @@ const guides = (await getCollection('docs', (d) => order.includes(d.id))).sort((
 const title = 'IPB Auto Logbook';
 const description = 'Isi logbook Student Portal IPB sekaligus dari satu file CSV. Gratis, open source, untuk Windows, macOS, Linux, dan Chrome.';
 
-// Sample entries for the notebook picture. "done" is the state shown before any script runs.
+// Sample rows for the picture of the portal's activity log. "done" is the state shown before any script runs.
 const entries = [
-  { day: 'Rab', date: '2 Sep', time: '08.00–16.00', text: 'Perkenalan tim dan pembagian tugas', file: 'rapat-tim.jpg', done: true },
-  { day: 'Kam', date: '3 Sep', time: '19.00–20.00', text: 'Bimbingan mingguan dengan dosen', file: 'bimbingan.png', done: true },
-  { day: 'Jum', date: '4 Sep', time: '08.00–16.00', text: 'Menyusun rancangan basis data', file: 'rancangan.pdf', done: false },
-  { day: 'Sen', date: '7 Sep', time: '08.00–16.00', text: 'Membuat halaman masuk aplikasi', file: 'layar-masuk.png', done: false },
-  { day: 'Sel', date: '8 Sep', time: '13.00–15.00', text: 'Uji coba bersama mitra', file: 'uji-coba.jpg', done: false },
+  { date: '2 September 2026', time: '08:00 - 16:00', text: 'Perkenalan tim dan pembagian tugas', type: 'Offline', done: true },
+  { date: '3 September 2026', time: '19:00 - 20:00', text: 'Bimbingan mingguan dengan dosen', type: 'Online', done: true },
+  { date: '4 September 2026', time: '08:00 - 16:00', text: 'Menyusun rancangan basis data', type: 'Offline', done: false },
+  { date: '7 September 2026', time: '08:00 - 16:00', text: 'Membuat halaman masuk aplikasi', type: 'Hybrid', done: false },
+  { date: '8 September 2026', time: '13:00 - 15:00', text: 'Uji coba bersama mitra', type: 'Offline', done: false },
 ];
 
 const faqs = [
@@ -62,26 +64,28 @@ const faqs = [
           </div>
         </div>
 
-        <figure class="book" aria-label="Contoh logbook yang sedang diisi">
-          <div class="rings" aria-hidden="true">{Array.from({ length: 11 }, () => <i />)}</div>
-          <div class="page">
-            <div class="page-head">
-              <strong>Logbook magang</strong>
-              <span id="count">2 dari 5 tersimpan</span>
-            </div>
-            <ol id="entries">
-              {entries.map((e) => (
-                <li class={e.done ? 'done' : ''}>
-                  <time><b>{e.day}</b>{e.date}</time>
-                  <div><span class="what">{e.text}</span><span class="meta">{e.time} · {e.file}</span></div>
-                  <span class="state">{e.done ? 'Tersimpan' : 'Menunggu'}</span>
-                </li>
+        <figure class="log-page" aria-label="Contoh Log Aktivitas di portal yang sedang diisi">
+          <div class="log-head">
+            <div><strong>Log Aktivitas</strong><span>Magang, PT Contoh Mitra</span></div>
+            <span id="count">2 dari 5 tersimpan</span>
+          </div>
+          <table>
+            <thead><tr><th>No</th><th>Waktu</th><th>Keterangan</th><th class="type">Media</th><th>Status</th></tr></thead>
+            <tbody id="entries">
+              {entries.map((e, n) => (
+                <tr class={e.done ? 'done' : ''}>
+                  <td>{n + 1}</td>
+                  <td>{e.date}, <span class="time">{e.time}</span></td>
+                  <td>{e.text}</td>
+                  <td class="type">{e.type}</td>
+                  <td><span class="state">{e.done ? 'Tersimpan' : 'Menunggu'}</span></td>
+                </tr>
               ))}
-            </ol>
-            <div class="page-foot">
-              <button type="button" id="play">Coba kirim</button>
-              <span>Hanya contoh.</span>
-            </div>
+            </tbody>
+          </table>
+          <div class="log-foot">
+            <button type="button" id="play">Coba kirim</button>
+            <span>Hanya contoh.</span>
           </div>
         </figure>
       </main>
@@ -210,11 +214,11 @@ const faqs = [
         setTimeout(() => (copy.textContent = 'Salin prompt'), 2500);
       });
 
-      const rows = [...document.querySelectorAll<HTMLLIElement>('#entries li')];
+      const rows = [...document.querySelectorAll<HTMLTableRowElement>('#entries tr')];
       const count = document.querySelector('#count')!;
       const play = document.querySelector<HTMLButtonElement>('#play')!;
       const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-      const set = (row: HTMLLIElement, cls: string, label: string) => {
+      const set = (row: HTMLTableRowElement, cls: string, label: string) => {
         row.className = cls;
         row.querySelector('.state')!.textContent = label;
         count.textContent = `${rows.filter((r) => r.className === 'done').length} dari ${rows.length} tersimpan`;
