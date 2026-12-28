@@ -2,11 +2,12 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/landing.css';
 import { getCollection } from 'astro:content';
+import { csvPrompt } from '../data/prompt';
 import { downloads, extension, repo } from '../data/release';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const docs = `${base}/docs`;
-const order = ['docs', 'docs/aplikasi', 'docs/ekstensi', 'docs/format-csv', 'docs/masalah-umum', 'docs/privasi'];
+const order = ['docs', 'docs/csv-dengan-ai', 'docs/aplikasi', 'docs/ekstensi', 'docs/format-csv', 'docs/masalah-umum', 'docs/privasi'];
 const guides = (await getCollection('docs', (d) => order.includes(d.id))).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 
 const title = 'IPB Auto Logbook';
@@ -87,11 +88,11 @@ const faqs = [
     </div>
 
     <section id="cara" class="band">
-      <h2>Tiga langkah, lalu tinggal ditunggu</h2>
+      <h2>Siapkan CSV, sisanya terisi otomatis</h2>
       <ol class="steps">
         <li>
-          <h3>Isi tabelnya</h3>
-          <p>Satu baris untuk satu kegiatan. Edit di Excel, Google Sheets, atau langsung di aplikasi.</p>
+          <h3>Buat CSV dengan AI</h3>
+          <p>Ceritakan kegiatanmu ke ChatGPT, Gemini, atau Claude, dan minta dibuatkan CSV. Satu baris untuk satu kegiatan.</p>
           <div class="sheet" aria-hidden="true">
             <span>tanggal</span><span>mulai</span><span>keterangan</span>
             <span>02/09/2026</span><span>08:00</span><span>Perkenalan tim</span>
@@ -116,6 +117,15 @@ const faqs = [
           </div>
         </li>
       </ol>
+      <div class="prompt">
+        <div>
+          <h3>Prompt siap pakai</h3>
+          <p>Salin, tempel ke AI pilihanmu, lalu tulis catatan kegiatanmu di bagian akhir. Baca lagi hasilnya sebelum dikirim, karena AI bisa salah.</p>
+          <button type="button" class="button" id="copy">Salin prompt</button>
+          <p><a class="more" href={`${docs}/csv-dengan-ai/`}>Lihat contoh catatannya</a></p>
+        </div>
+        <pre id="prompt" tabindex="0">{csvPrompt}</pre>
+      </div>
       <p><a class="more" href={`${docs}/aplikasi/`}>Baca panduan lengkapnya</a></p>
     </section>
 
@@ -186,6 +196,19 @@ const faqs = [
       const pick = list.find((d) => d.id === os)!;
       main.href = mobile ? '#unduh' : pick.url;
       main.textContent = mobile ? 'Lihat pilihan unduhan' : `Unduh untuk ${pick.name}`;
+
+      const copy = document.querySelector<HTMLButtonElement>('#copy')!;
+      const prompt = document.querySelector('#prompt')!;
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(prompt.textContent!);
+          copy.textContent = 'Tersalin';
+        } catch {
+          getSelection()!.selectAllChildren(prompt);
+          copy.textContent = 'Tekan Ctrl+C';
+        }
+        setTimeout(() => (copy.textContent = 'Salin prompt'), 2500);
+      });
 
       const rows = [...document.querySelectorAll<HTMLLIElement>('#entries li')];
       const count = document.querySelector('#count')!;

@@ -94,6 +94,13 @@ nav a:hover { text-decoration: underline; }
 .band { border-top: 1px solid var(--rule); }
 dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(40px, 6vw, 88px); margin-block: 36px 24px; }
 dt { font-weight: 700; font-size: 18px; margin-bottom: 6px; }
+/* Ready-made AI prompt */
+.prompt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.500fr); gap: clamp(28px, 4vw, 56px); align-items: start; margin-block: 12px 20px; }
+.prompt div p { color: var(--soft); margin-block: 8px 18px; }
+.prompt .button { font-family: inherit; font-size: 16px; cursor: pointer; }
+.prompt div p:last-child { margin-block: 8px 0; }
+pre { margin: 0; padding: 20px 22px; max-height: 330px; overflow: auto; white-space: pre-wrap; background: var(--tint); border-radius: 12px; font-size: 14px; line-height: 1.6; }
+
 /* Documentation index */
 .guides { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 56px); margin-top: 32px; }
 .guides a { display: block; height: 100%; padding-block: 20px; border-top: 1px solid var(--rule); text-decoration: none; }
@@ -105,7 +112,7 @@ footer { display: grid; gap: 8px; font-size: 15px; }
 footer.band { padding-block: 44px; }
 
 @media (max-width: 900px) {
-  .intro, .split, .steps { grid-template-columns: minmax(0, 1fr); }
+  .intro, .split, .steps, .prompt { grid-template-columns: minmax(0, 1fr); }
   .steps li { grid-template-rows: none; }
   .guides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

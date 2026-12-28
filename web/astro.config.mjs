@@ -18,7 +18,7 @@ export default defineConfig({
       sidebar: [
         {
           label: 'Mulai',
-          items: ['docs', 'docs/aplikasi', 'docs/ekstensi'],
+          items: ['docs', 'docs/csv-dengan-ai', 'docs/aplikasi', 'docs/ekstensi'],
         },
         {
           label: 'Rujukan',
