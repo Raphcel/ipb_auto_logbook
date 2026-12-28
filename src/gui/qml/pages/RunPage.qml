@@ -122,8 +122,14 @@ Item {
                 anchors.bottomMargin: parent.bottomMargin
                 spacing: Theme.spaceLg
 
+        SetupSection {
+            Layout.fillWidth: true
+            enabled: !Controller.running
+            onAttentionNeeded: runScroll.contentItem.contentY = 0
+        }
+
         Card {
-            title: "Automation"
+            title: "4. Kirim"
             Layout.fillWidth: true
 
             RowLayout {
@@ -133,7 +139,7 @@ Item {
                 AppButton {
                     text: Controller.running ? "■  Stop" : "▶  Start"
                     variant: Controller.running ? "danger" : "success"
-                    enabled: !Controller.stopping
+                    enabled: !Controller.stopping && !Controller.fetching
                     onClicked: {
                         if (Controller.running)
                             Controller.stop()
@@ -144,7 +150,7 @@ Item {
 
                 AppButton {
                     visible: !Controller.running && Controller.failedEntries.count > 0
-                    enabled: Controller.failedEntries.selectedCount > 0
+                    enabled: Controller.failedEntries.selectedCount > 0 && !Controller.fetching
                     text: "↻  Retry"
                     variant: "primary"
                     onClicked: Controller.retryFailed()
