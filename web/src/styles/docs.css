@@ -1,0 +1,11 @@
+:root {
+  --sl-font: 'Plus Jakarta Sans Variable', sans-serif;
+  --sl-color-accent-low: #46200c;
+  --sl-color-accent: #ea6a2a;
+  --sl-color-accent-high: #ffc7a8;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #ffe3d3;
+  --sl-color-accent: #b0440f;
+  --sl-color-accent-high: #5c2408;
+}

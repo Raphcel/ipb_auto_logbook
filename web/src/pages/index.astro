@@ -1,0 +1,202 @@
+---
+import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/landing.css';
+import { downloads, extension, repo } from '../data/release';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const docs = `${base}/docs`;
+const title = 'IPB Auto Logbook';
+const description = 'Isi logbook Student Portal IPB sekaligus dari satu file CSV. Gratis, open source, untuk Windows, macOS, Linux, dan Chrome.';
+
+// Sample entries for the notebook picture. "done" is the state shown before any script runs.
+const entries = [
+  { day: 'Rab', date: '2 Sep', time: '08.00–16.00', text: 'Perkenalan tim dan pembagian tugas', file: 'rapat-tim.jpg', done: true },
+  { day: 'Kam', date: '3 Sep', time: '19.00–20.00', text: 'Bimbingan mingguan dengan dosen', file: 'bimbingan.png', done: true },
+  { day: 'Jum', date: '4 Sep', time: '08.00–16.00', text: 'Menyusun rancangan basis data', file: 'rancangan.pdf', done: false },
+  { day: 'Sen', date: '7 Sep', time: '08.00–16.00', text: 'Membuat halaman masuk aplikasi', file: 'layar-masuk.png', done: false },
+  { day: 'Sel', date: '8 Sep', time: '13.00–15.00', text: 'Uji coba bersama mitra', file: 'uji-coba.jpg', done: false },
+];
+
+const faqs = [
+  ['Apakah ini aplikasi resmi IPB?', 'Bukan. Ini proyek open source buatan mahasiswa dan tidak berafiliasi dengan IPB University.'],
+  ['Bisa dipakai dari HP?', 'Belum. Aplikasi dan ekstensinya butuh komputer dengan Chrome atau Edge.'],
+  ['Apakah logbook lama bisa terkirim dua kali?', 'Aplikasi desktop melewati entri yang sudah ada di portal. Kalau muncul "Gagal Simpan", cek portal dulu sebelum mengirim ulang.'],
+  ['Kenapa Windows menampilkan peringatan?', 'Aplikasinya belum ditandatangani secara digital. Unduh hanya dari halaman ini atau GitHub, lalu pilih More info dan Run anyway.'],
+];
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+  </head>
+  <body>
+    <a class="skip" href="#isi">Langsung ke isi</a>
+    <div class="hero">
+      <header>
+        <a class="brand" href="#atas" id="atas">Auto Logbook</a>
+        <nav aria-label="Utama">
+          <a href="#cara">Cara pakai</a>
+          <a href="#unduh">Unduh</a>
+          <a href={`${docs}/`}>Dokumentasi</a>
+          <a href={repo}>GitHub</a>
+        </nav>
+      </header>
+      <main id="isi" class="intro">
+        <div class="words">
+          <h1>Isi logbook IPB sekaligus dari satu CSV</h1>
+          <p>Tulis kegiatanmu di satu tabel, pilih aktivitasnya, lalu biarkan aplikasi mengisi formulir Student Portal dan mengunggah buktinya satu per satu.</p>
+          <div class="actions">
+            <a class="button" id="main-download" href={downloads[0].url} data-downloads={JSON.stringify(downloads)}>Unduh untuk {downloads[0].name}</a>
+            <a class="button line" href="#ekstensi">Pakai di Chrome</a>
+          </div>
+          <p class="small">Gratis dan open source. Dipakai dari komputer, bukan HP.</p>
+        </div>
+
+        <figure class="book" aria-label="Contoh logbook yang sedang diisi">
+          <div class="rings" aria-hidden="true">{Array.from({ length: 11 }, () => <i />)}</div>
+          <div class="page">
+            <div class="page-head">
+              <strong>Logbook magang</strong>
+              <span id="count">2 dari 5 tersimpan</span>
+            </div>
+            <ol id="entries">
+              {entries.map((e) => (
+                <li class={e.done ? 'done' : ''}>
+                  <time><b>{e.day}</b>{e.date}</time>
+                  <div><span class="what">{e.text}</span><span class="meta">{e.time} · {e.file}</span></div>
+                  <span class="state">{e.done ? 'Tersimpan' : 'Menunggu'}</span>
+                </li>
+              ))}
+            </ol>
+            <div class="page-foot">
+              <button type="button" id="play">Coba kirim</button>
+              <span>Hanya contoh, tidak terhubung ke portal.</span>
+            </div>
+          </div>
+        </figure>
+      </main>
+    </div>
+
+    <section id="cara" class="band">
+      <h2>Tiga langkah, lalu tinggal ditunggu</h2>
+      <ol class="steps">
+        <li>
+          <h3>Isi tabelnya</h3>
+          <p>Satu baris untuk satu kegiatan. Edit di Excel, Google Sheets, atau langsung di aplikasi.</p>
+          <div class="sheet" aria-hidden="true">
+            <span>tanggal</span><span>mulai</span><span>keterangan</span>
+            <span>02/09/2026</span><span>08:00</span><span>Perkenalan tim</span>
+            <span>03/09/2026</span><span>19:00</span><span>Bimbingan</span>
+          </div>
+        </li>
+        <li>
+          <h3>Pilih aktivitasnya</h3>
+          <p>Masuk dengan akun portalmu. Daftar aktivitas dan dosen penggerak diambil dari portal.</p>
+          <div class="pick" aria-hidden="true">
+            <span>Magang, PT Contoh Mitra</span>
+            <span class="on">Capstone, Tim Contoh</span>
+          </div>
+        </li>
+        <li>
+          <h3>Kirim dan cek</h3>
+          <p>Mulai dengan satu atau dua baris. Baris yang bermasalah ditandai beserta alasannya.</p>
+          <div class="log" aria-hidden="true">
+            <span class="ok">Baris 1 tersimpan</span>
+            <span class="ok">Baris 2 tersimpan</span>
+            <span class="bad">Baris 3: file tidak ditemukan</span>
+          </div>
+        </li>
+      </ol>
+      <p><a class="more" href={`${docs}/aplikasi/`}>Baca panduan lengkapnya</a></p>
+    </section>
+
+    <section id="unduh" class="band dark">
+      <div class="split">
+        <div>
+          <h2>Unduh aplikasinya</h2>
+          <p>Aplikasi ini memakai Microsoft Edge atau Google Chrome yang sudah ada di komputermu. Python tidak perlu.</p>
+          <ul class="files">
+            {downloads.map((d) => (
+              <li>
+                <div><h3>{d.name}</h3><p>{d.how}</p></div>
+                <a class="button" href={d.url} aria-label={`Unduh untuk ${d.name}`}>Unduh</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div id="ekstensi" class="ext">
+          <h2>Atau pakai ekstensi Chrome</h2>
+          <p>Berjalan langsung di tab Student Portal yang sudah kamu buka, jadi tidak perlu memasukkan password lagi.</p>
+          <ol>
+            <li><a href={extension.url}>Unduh ekstensinya</a>, lalu ekstrak.</li>
+            <li>Buka <code>chrome://extensions</code> dan nyalakan <b>Developer mode</b>.</li>
+            <li>Klik <b>Load unpacked</b> dan pilih folder hasil ekstrak.</li>
+            <li>Buka halaman Aktivitas Kampus Merdeka di portal, lalu klik ikon dokumen di kanan atas.</li>
+          </ol>
+          <p><a class="more" href={`${docs}/ekstensi/`}>Panduan ekstensi</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privasi" class="band">
+      <div class="split">
+        <h2>Password dan logbookmu tidak lewat server kami</h2>
+        <div>
+          <p>Kami memang tidak punya server. Aplikasi dan ekstensi berjalan di komputermu dan mengirim logbook langsung ke Student Portal.</p>
+          <p>Aplikasi desktop tidak menyimpan password ke file, termasuk saat kamu menyimpan pengaturan. Kodenya <a href={repo}>terbuka di GitHub</a> untuk diperiksa siapa saja.</p>
+          <p><a class="more" href={`${docs}/privasi/`}>Data apa saja yang disimpan</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tanya" class="band tint">
+      <h2>Yang sering ditanyakan</h2>
+      <dl>{faqs.map(([q, a]) => <div><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+      <p><a class="more" href={`${docs}/masalah-umum/`}>Ada pesan error? Cari di sini</a></p>
+    </section>
+
+    <footer class="band">
+      <p><b>IPB Auto Logbook</b> dimulai oleh <a href="https://github.com/insanansharyrasul">Insan Anshary Rasul</a> dan dikembangkan bersama <a href={`${repo}/graphs/contributors`}>para kontributor</a>.</p>
+      <p>Lisensi GPL-3.0. Proyek mahasiswa, tidak berafiliasi dengan IPB University.</p>
+      <nav aria-label="Kaki halaman"><a href={`${docs}/`}>Dokumentasi</a><a href={`${repo}/releases`}>Semua versi</a><a href={`${repo}/issues`}>Laporkan masalah</a></nav>
+    </footer>
+
+    <script>
+      const main = document.querySelector<HTMLAnchorElement>('#main-download')!;
+      const list: { id: string; name: string; url: string }[] = JSON.parse(main.dataset.downloads!);
+      const ua = navigator.userAgent;
+      const mobile = /Android|iPhone|iPad/.test(ua);
+      const os = /Mac/.test(ua) ? 'mac' : /Linux|X11/.test(ua) ? 'linux' : 'windows';
+      const pick = list.find((d) => d.id === os)!;
+      main.href = mobile ? '#unduh' : pick.url;
+      main.textContent = mobile ? 'Lihat pilihan unduhan' : `Unduh untuk ${pick.name}`;
+
+      const rows = [...document.querySelectorAll<HTMLLIElement>('#entries li')];
+      const count = document.querySelector('#count')!;
+      const play = document.querySelector<HTMLButtonElement>('#play')!;
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const set = (row: HTMLLIElement, cls: string, label: string) => {
+        row.className = cls;
+        row.querySelector('.state')!.textContent = label;
+        count.textContent = `${rows.filter((r) => r.className === 'done').length} dari ${rows.length} tersimpan`;
+      };
+      play.addEventListener('click', async () => {
+        play.disabled = true;
+        if (rows.every((r) => r.className === 'done')) rows.forEach((r) => set(r, '', 'Menunggu'));
+        for (const row of rows.filter((r) => r.className !== 'done')) {
+          set(row, 'busy', 'Mengisi');
+          await wait(650);
+          set(row, 'done', 'Tersimpan');
+        }
+        play.disabled = false;
+        play.textContent = 'Ulangi';
+      });
+    </script>
+  </body>
+</html>
