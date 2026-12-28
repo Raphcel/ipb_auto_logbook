@@ -50,7 +50,7 @@ const faqs = [
           <a href="#cara">Cara pakai</a>
           <a href="#unduh">Unduh</a>
           <a href={`${docs}/`}>Dokumentasi</a>
-          <a href={repo}>GitHub</a>
+          <a href="#tentang">Tentang kami</a>
         </nav>
       </header>
       <main id="isi" class="intro">
@@ -167,6 +167,17 @@ const faqs = [
       <h2>Yang sering ditanyakan</h2>
       <dl>{faqs.map(([q, a]) => <div><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
       <p><a class="more" href={`${docs}/masalah-umum/`}>Ada pesan error? Cari di sini</a></p>
+    </section>
+
+    <section id="tentang" class="band">
+      <div class="split">
+        <h2>Tentang kami</h2>
+        <div>
+          <p>Kami mahasiswa Ilmu Komputer IPB. Proyek ini berawal dari keresahan kami sendiri saat mengisi logbook: formulir yang sama harus diisi berulang kali, satu per satu, untuk setiap kegiatan.</p>
+          <p>Awalnya aplikasi ini kami buat untuk dipakai sendiri. Lama-lama makin banyak teman yang ikut memakainya, jadi kami membukanya sebagai proyek open source supaya siapa saja bisa memakai dan ikut mengembangkannya.</p>
+          <p><a class="more" href={repo}>Lihat proyeknya di GitHub</a></p>
+        </div>
+      </div>
     </section>
 
     <footer class="band">
