@@ -1,19 +1,17 @@
 /* Mostly white, with IPB's own colours as accents: the emblem's blue and the yellow of its flag. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --blue: #263c92;
   --yellow: #ffcb2e;
-  --bg: light-dark(#fff, #10142a);
-  --ink: light-dark(#161b33, #eef1ff);
-  --soft: light-dark(#4d5470, #b6bdd8);
-  --rule: light-dark(#dfe3ee, #2b3252);
-  --tint: light-dark(#f3f5fb, #191e39);
-  --link: light-dark(#263c92, #a9b9ff);
+  --bg: #fff;
+  --ink: #161b33;
+  --soft: #4d5470;
+  --rule: #dfe3ee;
+  --tint: #f3f5fb;
+  --link: #263c92;
   --paper: #fff;
   --paper-ink: #161b33;
 }
-:root[data-theme='light'] { color-scheme: light; }
-:root[data-theme='dark'] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', sans-serif; overflow-x: clip; }
@@ -82,8 +80,8 @@ nav a:hover { text-decoration: underline; }
 .pick span { background: var(--bg); padding: 12px 14px; border-radius: 8px; font-size: 14px; }
 .pick .on { box-shadow: inset 0 0 0 2px var(--link); font-weight: 650; }
 .log { display: grid; gap: 10px; align-content: center; font-size: 14px; }
-.ok { color: light-dark(#1f6a2b, #8fd69a); }
-.bad { color: light-dark(#b3261e, #ffaaa2); font-weight: 650; }
+.ok { color: #1f6a2b; }
+.bad { color: #b3261e; font-weight: 650; }
 
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 6vw, 88px); }
 .split > div > h2 + p { margin-top: 16px; }
