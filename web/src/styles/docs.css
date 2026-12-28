@@ -8,3 +8,7 @@
 .header {
   background: #fff;
 }
+/* The divider in front of the removed theme menu. */
+.header .social-icons::after {
+  display: none;
+}
