@@ -10,7 +10,7 @@ npm run build        # type check and build to dist/
 
 | Change | File |
 | :-- | :-- |
-| Landing page | `src/pages/index.astro`, `src/styles/landing.css` |
+| Landing page and colours | `src/pages/index.astro`, `src/styles/landing.css`, `src/styles/docs.css` |
 | Documentation | `src/content/docs/docs/` |
 | Download links | `src/data/release.ts` |
 
