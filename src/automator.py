@@ -371,6 +371,33 @@ def portal_entry_key(row: dict[str, str]) -> Optional[str]:
     return f"{day:02d} {bulan} {year}, {mulai} - {selesai}||{keterangan}"
 
 
+def parse_portal_entry(cells: list[str]) -> Optional[dict[str, str]]:
+    """Turn one row of the portal's logbook table into CSV columns plus its status.
+
+    The table has no location and no local proof path, so both stay blank.
+    """
+    cells = cells + [""] * (9 - len(cells))
+    match = re.fullmatch(
+        r"(\d{1,2}) (\w+) (\d{4}), (\d{1,2}:\d{2}) - (\d{1,2}:\d{2})", cells[1].strip()
+    )
+    months = {name.lower(): number for number, name in _BULAN_ID.items()}
+    if not match or match[2].lower() not in months:
+        return None
+    tipe, jenis = clean_string(cells[4]), clean_string(cells[5])
+    return {
+        "tanggal": f"{int(match[1]):02d}/{months[match[2].lower()]}/{match[3]}",
+        "mulai": _normalize_hhmm(match[4]),
+        "selesai": _normalize_hhmm(match[5]),
+        "keterangan": cells[2],
+        "file": "",
+        "tipe": tipe if tipe in TIPE_OPTIONS else "",
+        "lokasi": "",
+        "berita": next((key for key, word in (("ujian", "ujian"), ("bimbingan", "bimbing"), ("kegiatan", "kegiatan")) if word in jenis), ""),
+        "dosen": cells[6],
+        "status": cells[8],
+    }
+
+
 def validate_entry_time(mulai: str, selesai: str) -> Optional[str]:
     """Return an error message if selesai <= mulai (portal silently zeroes it to 00:00)."""
     m_norm = _normalize_hhmm(mulai)
@@ -1040,6 +1067,33 @@ class LogbookAutomator:
             if state is None:
                 raise RuntimeError("Form logbook aktivitas ini tidak bisa dibuka. Coba buka di portal.")
             return [d["label"] for d in state["meta"]["dosenList"] if d["label"]]
+
+    def fetch_entries(self) -> list[dict[str, str]]:
+        """Entries already saved in the selected activity's logbook. Only reads."""
+        self.config = replace(self.config, headless=True, mode="experimental", skip_existing=False)
+        with self._new_page() as page:
+            self._open_portal(page)
+            # The raw page, because a paged table keeps only the visible rows in the DOM.
+            response = None
+            if self._use_known_url():
+                response = page.context.request.get(self._logbook_url, timeout=60000)
+            if response is None or not response.ok or "/Account/Login" in response.url:
+                if not (self._login(page) and self._navigate_to_logbook_index(page)):
+                    raise RuntimeError(self.error)
+                response = page.context.request.get(self._logbook_url, timeout=60000)
+            html = response.text()
+            rows = page.evaluate(
+                r"""h => [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('table tbody tr')]
+                  .map(tr => [...tr.cells].map(td => td.textContent.trim().replace(/\s+/g, ' ')))
+                  .filter(cells => cells.length >= 3 && cells[1] && cells[2])""",
+                html,
+            )
+        entries = [entry for cells in rows if (entry := parse_portal_entry(cells))]
+        if len(entries) < len(rows):
+            if not entries:
+                raise RuntimeError("Tabel logbook di portal tidak bisa dibaca. Formatnya mungkin berubah.")
+            self._log_cb(f"⚠ {len(rows) - len(entries)} baris di portal tidak bisa dibaca dan dilewati.")
+        return entries
 
     def _read_activities(self, page) -> list[dict[str, str]]:
         # The second table on the page lists rejected and deleted activities.
@@ -1889,6 +1943,15 @@ if __name__ == "__main__":
         assert beside._validate_attachment("files/only-beside-csv.png") == (proof.resolve(), "")
         assert beside._validate_attachment("files/none.png")[1] == f"{_FILE_MISSING}: files/none.png"
         assert beside._validate_attachment(" ")[0] is None
+
+    entry = parse_portal_entry(
+        ["1", "02 September 2026, 08:00 - 16:00", "Rapat", "8", "Hybrid", BERITA_OPTIONS["bimbingan"], "Budi", "", "Draft"]
+    )
+    assert entry is not None and (entry["tanggal"], entry["tipe"], entry["berita"], entry["status"]) == (
+        "02/09/2026", "hybrid", "bimbingan", "Draft"
+    )
+    assert portal_entry_key(entry) == "02 September 2026, 08:00 - 16:00||Rapat"
+    assert parse_portal_entry(["1", "kemarin", "Rapat"]) is None
 
     assert resolve_attachment_path("") is None
     assert resolve_attachment_path("definitely_missing_12345.jpg") is None

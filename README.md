@@ -169,7 +169,7 @@ The desktop app will open with 3 main tabs:
 | Tab                    | Usage                                                                                          |
 | :--------------------- | :--------------------------------------------------------------------------------------------- |
 | **Isi Logbook**  | Log in, pick your activity and mentors from the portal's list, select the CSV file, then start or stop the run and follow its log. |
-| **Logbook Data** | Open, edit and save a CSV as a table: add, copy, move, sort and delete rows. |
+| **Logbook Data** | Open, edit and save a CSV as a table: add, copy, move, sort and delete rows. **Ambil dari portal** also shows the entries already on the portal; it only reads. |
 | **Tutorial & About** | How to use the app, common problems, project maintainers, and license.                     |
 
 ---

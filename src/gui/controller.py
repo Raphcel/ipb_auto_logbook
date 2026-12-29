@@ -38,6 +38,7 @@ from src.automator import (
     _short_error,
     clean_string,
     is_blank_row,
+    portal_entry_key,
     read_csv_rows,
     resolve_to_absolute_path,
     split_dosen,
@@ -84,10 +85,11 @@ def _normalized(row: dict) -> dict[str, str]:
 
 @dataclass
 class _Row:
-    """One table row and its place in the CSV."""
+    """One table row. Rows read from the portal are shown but never saved or sent."""
 
     values: dict[str, str]
     csv_index: int | None = None  # position in the loaded CSV; None = not saved yet
+    portal: bool = False
     status: str = ""
     error: str = ""
     selected: bool = False
@@ -130,7 +132,8 @@ class LogbookRowsModel(QAbstractListModel):
         if role == _ROW_SELECTED_ROLE:
             return row.selected
         if role == _ROW_NUMBER_ROLE:
-            return str(index.row() + 1)
+            # Counts CSV rows only, so it equals the "Baris" number in the run log.
+            return "" if row.portal else str(sum(not r.portal for r in self._rows[: index.row() + 1]))
         col = role - _ROLE0
         if 0 <= col < len(CSV_COLUMNS):
             return row.values[CSV_COLUMNS[col]]
@@ -152,15 +155,19 @@ class LogbookRowsModel(QAbstractListModel):
     def setField(self, row: int, column: str, value: str) -> None:  # noqa: N802
         if column not in CSV_COLUMNS or not 0 <= row < len(self._rows):
             return
-        if self._rows[row].values[column] == value:
+        if self._rows[row].portal or self._rows[row].values[column] == value:
             return
         if self._last_edit != (row, column):
             self._remember()
             self._last_edit = (row, column)
         item = self._rows[row]
         item.values[column] = value
+        if item.status == "on_portal":
+            item.status = item.error = ""
         index = self.index(row, 0)
-        self.dataChanged.emit(index, index, [_ROLE0 + CSV_COLUMNS.index(column)])
+        self.dataChanged.emit(
+            index, index, [_ROLE0 + CSV_COLUMNS.index(column), _ROW_STATUS_ROLE, _ROW_ERROR_ROLE]
+        )
         self.modified.emit()
         if item.csv_index is not None:
             self.rowFieldEdited.emit(item.csv_index, column, value)
@@ -182,7 +189,10 @@ class LogbookRowsModel(QAbstractListModel):
             return
         self._remember()
         for i in reversed(selected):
-            self._insert(i + 1, _Row(dict(self._rows[i].values)))
+            source = self._rows[i]
+            # A portal row lists every dosen; the CSV column holds only the extra ones.
+            values = {**source.values, "dosen": ""} if source.portal else source.values
+            self._insert(i + 1, _Row(_normalized(values)))
         self._changed()
 
     @pyqtSlot(int)
@@ -303,9 +313,9 @@ class LogbookRowsModel(QAbstractListModel):
 
     def mark_saved(self) -> dict[int, int]:
         """Number rows by their place in the file just written. Returns old to new positions."""
-        self._replace([row for row in self._rows if not is_blank_row(row.values)])
+        self._replace([row for row in self._rows if row.portal or not is_blank_row(row.values)])
         numbers = {}
-        for new, row in enumerate(self._rows):
+        for new, row in enumerate(row for row in self._rows if not row.portal):
             if row.csv_index is not None:
                 numbers[row.csv_index] = new
             row.csv_index = new
@@ -313,6 +323,40 @@ class LogbookRowsModel(QAbstractListModel):
         self._undo.clear()
         self._changed(modified=False)
         return numbers
+
+    def set_portal_entries(self, entries: list[dict[str, str]]) -> tuple[int, int]:
+        """Replace the rows shown from the portal. Returns (matched, added) counts."""
+        rows = [row for row in self._rows if not row.portal]
+        for row in rows:
+            if row.status == "on_portal":
+                row.status = row.error = ""
+        states = {portal_entry_key(entry): entry["status"] for entry in entries}
+        local = set()
+        for row in rows:
+            key = portal_entry_key(row.values)
+            if key in states:
+                local.add(key)
+                row.status, row.error = "on_portal", self._portal_note(states[key])
+        added = [entry for entry in entries if portal_entry_key(entry) not in local]
+        rows += [
+            _Row(
+                {column: entry.get(column, "") for column in CSV_COLUMNS},
+                portal=True,
+                status="on_portal",
+                error=self._portal_note(entry["status"]),
+            )
+            for entry in added
+        ]
+        # Undo must not bring back entries of another activity.
+        for snapshot in self._undo:
+            snapshot[:] = [row for row in snapshot if not row.portal]
+        self._replace(rows)
+        self._changed(modified=False)
+        return len(entries) - len(added), len(added)
+
+    @staticmethod
+    def _portal_note(state: str) -> str:
+        return f"Sudah ada di portal{f' ({state})' if state else ''}"
 
     def set_row_status(self, csv_index: int, status: str, error: str = "") -> None:
         """Update the transient upload status for a CSV row without dirtying the data."""
@@ -324,13 +368,15 @@ class LogbookRowsModel(QAbstractListModel):
                 return
 
     def clear_statuses(self) -> None:
-        """Clear transient upload statuses across all rows."""
+        """Clear transient upload statuses across all CSV rows."""
         for row in self._rows:
-            row.status = row.error = ""
+            if not row.portal:
+                row.status = row.error = ""
         self._refresh(_ROW_STATUS_ROLE, _ROW_ERROR_ROLE)
 
     def to_rows(self) -> list[dict[str, str]]:
-        return [dict(row.values) for row in self._rows]
+        """CSV rows only; rows read from the portal are left out."""
+        return [dict(row.values) for row in self._rows if not row.portal]
 
 
 @dataclass
@@ -658,15 +704,15 @@ class _FetchWorker(QObject):
 
     def __init__(self, config: LogbookConfig, what: str, session: dict | None, log) -> None:
         super().__init__()
-        self._what = what
+        self.what = what
         self.automator = LogbookAutomator(config, session=session)
         self.automator._log_cb = log
 
     def run(self, browser: HiddenBrowser) -> None:
         try:
             self.automator.browser = browser
-            fetch = getattr(self.automator, f"fetch_{self._what}")
-            self.done.emit(self._what, fetch())
+            fetch = getattr(self.automator, f"fetch_{self.what}")
+            self.done.emit(self.what, fetch())
         except Exception as exc:
             self.failed.emit(str(exc) if type(exc) is RuntimeError else _short_error(exc))
         self.finished.emit()
@@ -831,7 +877,19 @@ class AppController(QObject):
         self._config = replace(self._config, row_number=no, semester=semester, activity_name=name)
         self.configChanged.emit()
         self._dosen_options = []
+        self._rows_model.set_portal_entries([])
         self._fetch("dosen")
+
+    @pyqtSlot()
+    def pullEntries(self) -> None:
+        """Show the entries already on the portal next to the CSV rows."""
+        errors = _config_errors(self._gather_config(), require_csv=False)
+        if errors:
+            self._set_data_message(
+                "Masuk dan pilih aktivitas dulu di tab Isi Logbook, lalu ambil lagi.", "warning"
+            )
+            return
+        self._fetch("entries")
 
     @pyqtSlot(str, bool)
     def toggleDosen(self, name: str, checked: bool) -> None:
@@ -847,6 +905,7 @@ class AppController(QObject):
             self._session = None
             self._activities = []
             self._dosen_options = []
+            self._rows_model.set_portal_entries([])
             self.portalChanged.emit()
 
     def _activity_url(self, config: LogbookConfig) -> str:
@@ -884,6 +943,14 @@ class AppController(QObject):
             self._activities = items
             if not items:
                 self._fetch_error = "Tidak ada aktivitas di portal untuk akun ini."
+        elif what == "entries":
+            matched, added = self._rows_model.set_portal_entries(items)
+            self._set_data_message(
+                f"{len(items)} entri ada di portal: {matched} sama dengan baris CSV-mu, {added} ditambahkan ke tabel. "
+                "Baris dari portal hanya untuk dilihat dan tidak ikut disimpan atau dikirim."
+                if items else "Belum ada entri di portal untuk aktivitas ini.",
+                "success",
+            )
         else:
             self._dosen_options = items
             wanted = [n.lower() for n in split_dosen(self._config.dosen)]
@@ -895,6 +962,8 @@ class AppController(QObject):
 
     def _on_fetch_failed(self, message: str) -> None:
         self._fetch_error = message
+        if self._fetcher is not None and self._fetcher.what == "entries":
+            self._set_data_message(f"Gagal mengambil entri portal: {message}", "error")
         self.portalChanged.emit()
 
     def _on_fetch_finished(self) -> None:
@@ -1672,6 +1741,28 @@ if __name__ == "__main__":
     assert table.mark_saved() == {1: 0, 0: 1} and _numbers(table) == ["1", "2"]
     table.set_row_status(1, "fill_failed", "x")
     assert table.data(table.index(1, 0), _ROW_STATUS_ROLE) == "fill_failed"
+
+    on_portal = {"mulai": "08:00", "selesai": "09:00", "file": "", "tipe": "", "lokasi": "", "berita": "", "dosen": "Budi", "status": "Draft"}
+    entries = [
+        {**on_portal, "tanggal": "01/09/2026", "keterangan": "b"},
+        {**on_portal, "tanggal": "04/09/2026", "keterangan": "portal"},
+    ]
+    dirty = []
+    table.modified.connect(lambda: dirty.append(1))
+    assert table.set_portal_entries(entries) == (1, 1)
+    assert table.set_portal_entries(entries) == (1, 1) and table.count == 3, "pulling twice adds nothing"
+    assert not dirty and _names(table) == ["b", "a"] and _numbers(table) == ["1", "2", ""]
+    table.setField(2, "keterangan", "changed")
+    assert not dirty, "portal rows are read-only"
+    _pick(table, 2)
+    table.duplicateSelected()
+    copy = table.to_rows()[-1]
+    assert (copy["keterangan"], copy["dosen"], copy["tipe"]) == ("portal", "", "offline")
+    table.clear()
+    table.undo()
+    assert table.count == 4
+    table.set_portal_entries([])
+    assert _names(table) == ["b", "a", "portal"] and "" not in _numbers(table)
 
     failed = FailedEntriesModel()
     for i in range(3):

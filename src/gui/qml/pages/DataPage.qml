@@ -55,6 +55,14 @@ Item {
                 }
             }
             Item { Layout.fillWidth: true }
+            AppButton {
+                text: Controller.fetching ? "Mengambil dari portal..." : "Ambil dari portal"
+                enabled: !Controller.fetching
+                ToolTip.visible: hovered
+                ToolTip.delay: 400
+                ToolTip.text: "Tampilkan entri yang sudah ada di portal untuk aktivitas yang dipilih. Portal tidak diubah."
+                onClicked: Controller.pullEntries()
+            }
         }
 
         Rectangle {
@@ -142,7 +150,7 @@ Item {
                     enabled: actions.any
                     ToolTip.visible: hovered
                     ToolTip.delay: 400
-                    ToolTip.text: "Salin baris yang dipilih."
+                    ToolTip.text: "Salin baris yang dipilih. Salinan entri portal menjadi baris baru yang bisa diubah."
                     onClicked: Controller.rows.duplicateSelected()
                 }
                 AppButton {
@@ -282,6 +290,8 @@ Item {
                     required property bool selected
                     required property string number
 
+                    readonly property bool onPortal: number === ""
+
                     width: rowList.contentWidth
                     height: 46
                     color: {
@@ -290,7 +300,8 @@ Item {
                         switch (rowRoot.uploadStatus) {
                         case "fill_failed": return Theme.dangerBg
                         case "save_failed": return Theme.warningBg
-                        case "succeeded": return Theme.successBg
+                        case "succeeded":
+                        case "on_portal": return Theme.successBg
                         default: return "transparent"
                         }
                     }
@@ -314,7 +325,8 @@ Item {
                             switch (rowRoot.uploadStatus) {
                             case "fill_failed": return Theme.danger
                             case "save_failed": return Theme.warningBorder
-                            case "succeeded": return Theme.success
+                            case "succeeded":
+                            case "on_portal": return Theme.success
                             default: return Theme.muted
                             }
                         }
@@ -335,14 +347,15 @@ Item {
                         }
                         Text {
                             Layout.preferredWidth: Theme.numberWidth
-                            text: rowRoot.number
-                            color: Theme.muted
+                            text: rowRoot.onPortal ? "Portal" : rowRoot.number
+                            color: rowRoot.onPortal ? Theme.success : Theme.muted
                             font.pixelSize: Theme.fontSizeSmall
                             font.weight: Font.DemiBold
                         }
 
                         AppTextField {
                             compact: true
+                            readOnly: rowRoot.onPortal
                             Layout.preferredWidth: Theme.columnWidths[0]
                             text: rowRoot.tanggal
                             onTextEdited: Controller.rows.setField(rowRoot.index, "tanggal", text)
@@ -350,6 +363,7 @@ Item {
 
                         AppTextField {
                             compact: true
+                            readOnly: rowRoot.onPortal
                             Layout.preferredWidth: Theme.columnWidths[1]
                             text: rowRoot.mulai
                             onTextEdited: Controller.rows.setField(rowRoot.index, "mulai", text)
@@ -357,6 +371,7 @@ Item {
 
                         AppTextField {
                             compact: true
+                            readOnly: rowRoot.onPortal
                             Layout.preferredWidth: Theme.columnWidths[2]
                             text: rowRoot.selesai
                             onTextEdited: Controller.rows.setField(rowRoot.index, "selesai", text)
@@ -364,6 +379,7 @@ Item {
 
                         AppTextField {
                             compact: true
+                            readOnly: rowRoot.onPortal
                             Layout.preferredWidth: Theme.columnWidths[3]
                             text: rowRoot.keterangan
                             onTextEdited: Controller.rows.setField(rowRoot.index, "keterangan", text)
@@ -376,13 +392,15 @@ Item {
 
                             AppTextField {
                                 compact: true
+                                readOnly: rowRoot.onPortal
                                 Layout.fillWidth: true
-                                text: rowRoot.file
+                                text: rowRoot.onPortal ? "Ada di portal" : rowRoot.file
                                 onTextEdited: Controller.rows.setField(rowRoot.index, "file", text)
                             }
                             AppButton {
                                 compact: true
                                 text: "…"
+                                visible: !rowRoot.onPortal
                                 Layout.preferredWidth: 32
                                 onClicked: Controller.chooseRowFile(rowRoot.index)
                             }
@@ -390,6 +408,7 @@ Item {
 
                         AppComboBox {
                             compact: true
+                            enabled: !rowRoot.onPortal
                             Layout.preferredWidth: Theme.columnWidths[5]
                             model: page.tipeValues
                             currentIndex: page.tipeValues.indexOf(rowRoot.tipe)
@@ -398,6 +417,7 @@ Item {
 
                         AppTextField {
                             compact: true
+                            readOnly: rowRoot.onPortal
                             Layout.preferredWidth: Theme.columnWidths[6]
                             text: rowRoot.lokasi
                             onTextEdited: Controller.rows.setField(rowRoot.index, "lokasi", text)
@@ -405,6 +425,7 @@ Item {
 
                         AppComboBox {
                             compact: true
+                            enabled: !rowRoot.onPortal
                             Layout.preferredWidth: Theme.columnWidths[7]
                             model: page.beritaValues
                             currentIndex: page.beritaValues.indexOf(rowRoot.berita)
@@ -413,9 +434,10 @@ Item {
 
                         AppTextField {
                             compact: true
+                            readOnly: rowRoot.onPortal
                             Layout.preferredWidth: Theme.columnWidths[8]
                             text: rowRoot.dosen
-                            placeholderText: "opsional"
+                            placeholderText: rowRoot.onPortal ? "" : "opsional"
                             onTextEdited: Controller.rows.setField(rowRoot.index, "dosen", text)
                         }
 
